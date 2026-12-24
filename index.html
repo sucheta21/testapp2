@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trip Checklist</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:28rem;margin:0 auto;padding:1rem;background:#f6f5f2;color:#222}
+  form{display:flex;gap:.5rem}
+  input[type=text]{flex:1;min-width:0;padding:.7rem;font-size:1rem;border:1px solid #bbb;border-radius:.5rem}
+  button{padding:.7rem 1rem;font-size:1rem;border:0;border-radius:.5rem;background:#1f6f5c;color:#fff}
+  ul{list-style:none;padding:0}
+  li{display:flex;align-items:center;gap:.75rem;background:#fff;padding:.75rem;margin:.5rem 0;border-radius:.5rem}
+  li label{flex:1;overflow-wrap:anywhere}
+  li input:checked+span{text-decoration:line-through;color:#888}
+  li button{background:none;color:#a33;padding:0 .5rem}
+</style>
+</head>
+<body>
+<h1>Trip Checklist</h1>
+<form id="f"><input id="t" type="text" placeholder="Add an item" aria-label="Add an item" required><button>Add</button></form>
+<p id="c"></p>
+<ul id="l"></ul>
+<script>
+const KEY = 'trip-checklist';
+let items = ['Phone charger', 'Power bank', 'ID card'].map(text => ({ text, done: false }));
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s)) items = s; } catch {}
+const $ = id => document.getElementById(id);
+function render() {
+  $('l').replaceChildren(...items.map((item, i) => {
+    const li = document.createElement('li');
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    const span = document.createElement('span');
+    const del = document.createElement('button');
+    box.type = 'checkbox';
+    box.checked = item.done;
+    box.onchange = () => { item.done = box.checked; render(); };
+    span.textContent = ' ' + item.text;
+    del.textContent = '✕';
+    del.setAttribute('aria-label', 'Delete ' + item.text);
+    del.onclick = () => { items.splice(i, 1); render(); };
+    label.append(box, span);
+    li.append(label, del);
+    return li;
+  }));
+  $('c').textContent = `${items.filter(x => x.done).length} of ${items.length} packed`;
+  try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
+}
+$('f').onsubmit = e => {
+  e.preventDefault();
+  const text = $('t').value.trim();
+  if (text) items.push({ text, done: false });
+  $('t').value = '';
+  render();
+};
+render();
+</script>
+</body>
+</html>
