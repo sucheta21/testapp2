@@ -24,9 +24,11 @@
 <ul id="l"></ul>
 <button id="x" type="button">Clear completed</button>
 <script>
+// Feature switches: set one to false to hide that feature.
+const FLAGS = { deleteItem: true, clearCompleted: true, remember: true };
 const KEY = 'trip-checklist';
 let items = ['Phone charger', 'Power bank', 'ID card'].map(text => ({ text, done: false }));
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s)) items = s; } catch {}
+if (FLAGS.remember) try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s)) items = s; } catch {}
 const $ = id => document.getElementById(id);
 function render() {
   $('l').replaceChildren(...items.map((item, i) => {
@@ -43,13 +45,15 @@ function render() {
     del.setAttribute('aria-label', 'Delete ' + item.text);
     del.onclick = () => { items.splice(i, 1); render(); };
     label.append(box, span);
-    li.append(label, del);
+    li.append(label);
+    if (FLAGS.deleteItem) li.append(del);
     return li;
   }));
   $('c').textContent = `${items.filter(x => x.done).length} of ${items.length} packed`;
   $('x').disabled = !items.some(x => x.done);
-  try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
+  if (FLAGS.remember) try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
 }
+$('x').hidden = !FLAGS.clearCompleted;
 $('x').onclick = () => { items = items.filter(x => !x.done); render(); };
 $('f').onsubmit = e => {
   e.preventDefault();
